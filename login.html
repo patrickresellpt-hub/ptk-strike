@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PTK STRIKE · Entrar</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#1a1408,#07080a 60%,#000);font-family:Segoe UI,Roboto,Arial,sans-serif;color:#e9edf2;text-align:center}
+.box{padding:28px 22px;max-width:380px;width:90%}
+h1{font-style:italic;font-weight:900;font-size:44px;margin:0 0 4px;letter-spacing:1px}h1 b{color:#f2c230}
+p{color:#9aa6b2;font-size:14px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;margin-top:14px;padding:14px;border:0;border-radius:6px;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none}
+.g{background:#fff;color:#222}.y{background:#f2c230;color:#111}
+.who{display:flex;align-items:center;gap:12px;justify-content:center;margin:14px 0}.who img{width:46px;height:46px;border-radius:50%}
+#err{color:#ff6a5a;font-size:13px}
+</style></head><body><div class="box">
+<h1>PTK <b>STRIKE</b></h1>
+<div id="v1"><p>Entra com a tua conta Google para guardar o teu perfil.</p>
+<button class="btn g" id="go"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button></div>
+<div id="v2" style="display:none"><div class="who"><img id="pic" alt=""><div style="text-align:left"><b id="nm"></b><br><small id="em" style="color:#9aa6b2"></small></div></div>
+<p id="msg">Sessão iniciada! A voltar ao jogo…</p><a class="btn y" id="back" href="#">VOLTAR AO JOGO</a></div>
+<p id="err"></p></div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+const auth = getAuth(initializeApp({ apiKey: 'AIzaSyAvg6TepvT0KoDcL4qeKALrwb-Xo-bYYrU', authDomain: 'ptk-strike.firebaseapp.com', projectId: 'ptk-strike', storageBucket: 'ptk-strike.firebasestorage.app', messagingSenderId: '970610482120', appId: '1:970610482120:web:220f72791c0b4940bf3efd' }));
+const q = new URLSearchParams(location.search); const from = q.get('from') || sessionStorage.getItem('ptkFrom') || 'web'; sessionStorage.setItem('ptkFrom', from);
+const $ = id => document.getElementById(id);
+const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function done(u) {
+  const d = b64(JSON.stringify({ u: u.uid, e: u.email, n: u.displayName || '', p: u.photoURL || '' }));
+  $('v1').style.display = 'none'; $('v2').style.display = '';
+  $('nm').textContent = u.displayName || ''; $('em').textContent = u.email; if (u.photoURL) $('pic').src = u.photoURL;
+  let link;
+  if (from === 'app') link = `intent://auth?d=${d}#Intent;scheme=ptkstrike;package=com.ptk.strikemobile;end`;
+  else if (from === 'pc') link = `ptkstrike://auth?d=${d}`;
+  else { link = '#'; $('msg').textContent = 'Sessão iniciada! Volta ao jogo no telemóvel ou no PC.'; $('back').style.display = 'none'; return; }
+  $('back').href = link; setTimeout(() => { location.href = link; }, 600);
+}
+const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+$('go').onclick = async () => {
+  $('err').textContent = '';
+  try { const r = await signInWithPopup(auth, prov); done(r.user); }
+  catch (e) { if (/popup/.test(e.code || '')) signInWithRedirect(auth, prov); else $('err').textContent = 'Erro: ' + (e.code || e.message); }
+};
+getRedirectResult(auth).then(r => { if (r && r.user) done(r.user); }).catch(e => $('err').textContent = 'Erro: ' + (e.code || e.message));
+onAuthStateChanged(auth, u => { if (u && $('v2').style.display === 'none' && q.get('auto') !== '0') done(u); });
+</script></body></html>
