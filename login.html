@@ -25,7 +25,7 @@ const q = new URLSearchParams(location.search); const from = q.get('from') || se
 const $ = id => document.getElementById(id);
 const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function done(u) {
-  const d = b64(JSON.stringify({ u: u.uid, e: u.email, n: u.displayName || '', p: u.photoURL || '' }));
+  const d = b64(JSON.stringify({ u: u.uid, e: u.email, n: u.displayName || '', p: u.photoURL || '', r: u.refreshToken || '' }));
   $('v1').style.display = 'none'; $('v2').style.display = '';
   $('nm').textContent = u.displayName || ''; $('em').textContent = u.email; if (u.photoURL) $('pic').src = u.photoURL;
   let link;
